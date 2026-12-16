@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Bank Heist 3D</title>
+<meta name="claude:search" content="Браузерная 3D-игра про ограбление банка в духе GTA V на Three.js: охранники, лестница, взрыв хранилища, заложники, переговоры со спецназом, пять видов оружия со сменными прицелами и чёрный пикап. Управление с клавиатуры или сенсорное (джойстик либо кнопки). Похожа на Payday и GTA.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0d1117;--fg:#f2f4f8;--ac:#ffb020;--b:72px;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1117;--fg:#f2f4f8}}
+:root[data-theme=dark]{--bg:#0d1117;--fg:#f2f4f8}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:15px system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none}
+[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.ov{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#05080ee8;padding:16px;text-align:center}
+#neg,#end,#shop,#set,#map{display:none}#shop{overflow:auto;justify-content:flex-start}.it{display:flex;align-items:center;gap:10px;background:#1b2330;border:1px solid #556;border-radius:12px;padding:8px 10px;text-align:left;width:min(92vw,440px);box-sizing:border-box}.col{display:flex;flex-direction:column;gap:8px}
+button,input,select{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid #556;background:#1b2330;color:var(--fg)}
+button.on,#go{background:var(--ac);color:#000;font-weight:700}
+#hud{position:fixed;inset:0;pointer-events:none;display:none}#hud>*{position:absolute}
+#obj{left:10px;top:calc(env(safe-area-inset-top,0px) + 8px);background:#000a;padding:8px 10px;border-radius:8px;max-width:58%;font-size:13px}
+#st{right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);background:#000a;padding:8px 10px;border-radius:8px;text-align:right;font-size:13px}
+#xh{left:50%;top:50%;transform:translate(-50%,-50%);font-size:24px;color:#f33;transition:transform .08s}
+#vig{inset:0;display:none;background:radial-gradient(circle,transparent 22%,#000 72%)}
+#msg{left:50%;top:26%;transform:translateX(-50%);background:#000b;padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .3s;text-align:center;max-width:80%}
+#fl{inset:0;opacity:0}#lk{inset:0;pointer-events:auto}#ctl{inset:0 env(safe-area-inset-right,0px) calc(env(safe-area-inset-bottom,0px) + 44px) env(safe-area-inset-left,0px)}
+.tb{position:absolute;pointer-events:auto;border-radius:50%;background:#ffffff30;border:2px solid #fff8;display:flex;align-items:center;justify-content:center;font-size:calc(var(--b)*.35);color:#fff;touch-action:none}
+.tb.dn{background:#ffb02099}.tb i{position:absolute;left:33%;top:33%;width:34%;height:34%;border-radius:50%;background:#fffa}
+#menu{background:radial-gradient(ellipse at 50% 0%,#ff9a1f 0%,#c2185b 40%,#2b0a5e 75%,#05080e 100%)}
+#menu h1{font-size:44px;letter-spacing:4px;color:#fff;text-shadow:0 0 18px #ffb020,0 5px 0 #7a2a00;animation:pulse 2.4s ease-in-out infinite}
+#menu h1 svg{filter:drop-shadow(0 0 10px #ffe08a)}
+@keyframes pulse{50%{transform:scale(1.05)}}
+#menu button{background:linear-gradient(#2a3a55,#17202e);color:#fff;border:2px solid #ffb020;transition:transform .15s,box-shadow .15s}
+#menu button:hover{transform:translateY(-2px);box-shadow:0 0 16px #ffb02088}
+#menu #go{background:linear-gradient(#ffd54a,#ff9a1f);color:#2b1400;font-weight:800;font-size:18px;padding:14px 28px;box-shadow:0 8px 22px #ff9a1f88}
+#menu small{color:#ffe9c4}
+</style></head><body>
+<div id="menu" class="ov"><h1 style='margin:0;display:flex;align-items:center;gap:10px'><svg viewBox='0 0 48 48' width='56' height='56'><path d='M5 18L24 6l19 12z' fill='#ffb020'/><path d='M10 22h6v14h-6zM21 22h6v14h-6zM32 22h6v14h-6zM6 39h36v4H6z' fill='#ffb020'/></svg>BANK HEIST</h1>
+<div id="p1" class="col"><input id="nick" placeholder="Твой ник" maxlength="16"><button id="go">▶ ИГРАТЬ</button><button id="fsb">Полный экран</button></div>
+<details><summary>⚙ Настройки управления</summary><p>Тип: <select id="ct"><option value="joy">Большой джойстик</option><option value="btn">Кнопки</option></select></p><p>Размер кнопок <input id="bsz" type="range" min="50" max="120" value="72"></p></details>
+<small>ПК: WASD + мышь, ЛКМ огонь/бросок, 1–6 оружие, Q прицел, E действие, B магазин, M карта, Shift бег</small></div>
+<div id="neg" class="ov"><h2>Переговоры</h2><p>Спецназ на связи: «Отпусти людей. Чего ты хочешь?»</p><button id="n1">Машину и безопасный коридор</button><button id="n2">Прорываться с боем</button><button id="n3">Сдаться</button></div>
+<div id="end" class="ov"><h2 id="et"></h2><button onclick="location.reload()">Играть снова</button></div>
+<div id="shop" class="ov"><h2 style="margin:8px 0 0">Оружейный магазин</h2><small>Продавец за прилавком. Цены в долларах</small><small id="smo"></small><div id="items" class="col"></div><button id="shx">Закрыть</button></div>
+<div id="set" class="ov"><h2 style="margin:8px 0 0">Управление</h2><p style="margin:4px 0"><label><input type="checkbox" id="shint" checked> Подсказки на экране</label></p><p style="margin:4px 0">FPS: <select id="sfps"><option value="60">60</option><option value="120" selected>120</option></select> · Графика: <select id="sq"><option value="1">высокая</option><option value="0">низкая (быстрее)</option></select></p><p style="margin:4px 0">Тип: <select id="sct"><option value="joy">Большой джойстик</option><option value="btn">Кнопки</option></select></p><p style="margin:4px 0">Размер кнопок <input id="sbs" type="range" min="50" max="120" value="72"></p><p style="margin:4px 0">Чувствительность взгляда <input id="ssn" type="range" min="0.5" max="2" step="0.1" value="1"></p><button id="slay">Расставить кнопки</button> <button id="srst">Сбросить расстановку</button> <button id="sok">Готово</button></div>
+<div id="map" class="ov"><h2 style="margin:8px 0 0">Карта города</h2><canvas id="mc" width="720" height="720" style="width:min(90vw,420px);height:min(90vw,420px);border-radius:12px;border:2px solid #556;background:#000"></canvas><small>Синий — ты · красный — банк · зелёный — магазин · коричневые — дома</small><div><button id="mclr">Очистить метки</button> <button id="mctr">Центр на мне</button></div><button id="mx">Закрыть</button></div>
+<div id="rep" class="ov" style="display:none"><h2 style="margin:8px 0 0">Отчёт</h2><p id="rept" style="max-width:420px"></p><button id="repb">Продолжить</button></div>
+<div id="help" style="position:fixed;left:8px;top:8px;background:#000b;color:#fff;padding:6px 10px;border-radius:8px;z-index:9;font-size:12px;line-height:1.4;max-width:260px">WASD — ходить · Shift — бег · ЛКМ — огонь · 1–6 — оружие · E — действие · B — магазин · M — карта<br><button id="hbtn" style="margin-top:4px;padding:3px 8px;font-size:12px">Скрыть управление</button></div>
+<div id="tip" style="display:none;position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);background:#000c;color:#ffd84a;padding:10px 16px;border-radius:10px;font-size:18px;z-index:9;text-align:center;max-width:80vw"></div>
+<canvas id="cmp" width="360" height="26" style="position:fixed;top:6px;left:50%;transform:translateX(-50%);width:300px;height:26px;z-index:8;pointer-events:none;background:#0005;border-radius:6px"></canvas>
+<button id="lay" style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 60px);left:50%;transform:translateX(-50%);z-index:12;display:none;pointer-events:auto">Сохранить расстановку</button>
+<div id="hud"><div id="obj"></div><div id="st"></div><div id="xh">•</div><div id="vig"></div><div id="msg"></div><div id="fl"></div><div id="lk"></div><div id="ctl"></div></div>
+<script>
+addEventListener('error',e=>{let d=document.getElementById('er');if(!d){d=document.createElement('div');d.id='er';d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99;background:#b00020;color:#fff;padding:8px;font:12px monospace;white-space:pre-wrap;user-select:text';document.body.appendChild(d)}d.textContent+=(e.message||'ошибка')+' (стр. '+(e.lineno||'?')+')\n'});
+</script>
+<script src="js/three.min.js"></script>
+<script src="js/GLTFLoader.js"></script>
+<script src="js/loader.js"></script>
+</body></html>
