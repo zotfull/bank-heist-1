@@ -457,7 +457,7 @@ $('hbtn').onclick=()=>{$('help').style.display='none'};$('go').addEventListener(
 // Trees on the grass of the village (countryside): not on paths, not inside house yards
 (function plantVillageTrees(){
   const tk='props/tree';
-  if(!GLBS[tk]) return;
+  if(!GLBS[tk]){console.warn('Нет модели дерева: assets/city1/tree.glb не загрузился. Деревья не посажены.');return}
   const pathX=[200,236,272], pathZ=[80,120];
   let n=0, tries=0;
   while(n<40 && tries<3000){
@@ -474,4 +474,8 @@ $('hbtn').onclick=()=>{$('help').style.display='none'};$('go').addEventListener(
     S.add(t);
     n++;
   }
+  // Test tree right next to the player's house, so you can see at once if trees show up
+  const tt=glbTree(tk,6);
+  if(tt){tt.position.set(HX+9,0,HZ+6);S.add(tt)}
+  console.log('Посажено деревьев в деревне: '+n+' (+1 тестовое у дома)');
 })();
