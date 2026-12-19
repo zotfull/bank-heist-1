@@ -5,9 +5,9 @@ function glbFit(key,len,byH){const src=GLBS[key];if(!src)return null;const m=src
  if(!byH&&sz.x>sz.z){m.rotation.y=Math.PI/2;m.updateMatrixWorld(true);b=new THREE.Box3().setFromObject(m);sz=b.getSize(new THREE.Vector3())}
  const s=byH?len/Math.max(sz.y,.001):len/Math.max(sz.z,.001);m.scale.setScalar(s);m.updateMatrixWorld(true);b=new THREE.Box3().setFromObject(m);const c=b.getCenter(new THREE.Vector3());
  m.position.set(-c.x,-b.min.y,-c.z);const g=new THREE.Group();g.add(m);return g}
-function glbVeh(key,len,hp){if(!key)return null;const g=glbFit(key,len);if(!g)return null;g.rotation.y=Math.PI;g.isCar=1;g.hp=hp;g.traverse(x=>{if(x.isMesh)x.userData.o=g});S.add(g);return g}
+function glbVeh(key,len,hp){if(!key)return null;const g=glbFit(key,len);if(!g)return null;g.children[0].rotation.y=Math.PI;g.isCar=1;g.hp=hp;g.traverse(x=>{if(x.isMesh)x.userData.o=g});S.add(g);return g}
 function glbTree(key,h){return glbFit(key,h,true)}
-function gunGLB(i){const k=GUNK[i];if(!k)return false;const g=glbFit('weapons/'+k,.55);if(!g)return false;g.rotation.y=Math.PI;g.updateMatrixWorld(true);const c=new THREE.Box3().setFromObject(g).getCenter(new THREE.Vector3());g.position.set(-c.x,-c.y,-c.z);const w=new THREE.Group();w.add(g);gun.add(w);return true}
+function gunGLB(i){const k=GUNK[i];if(!k)return false;const g=glbFit('weapons/'+k,.55);if(!g)return false;g.updateMatrixWorld(true);const c=new THREE.Box3().setFromObject(g).getCenter(new THREE.Vector3());g.position.set(-c.x,-c.y,-c.z);const w=new THREE.Group();w.add(g);gun.add(w);return true}
 
 const $=i=>document.getElementById(i),T=THREE,M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o));
 const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.8;document.body.prepend(R.domElement);
@@ -317,7 +317,7 @@ function die(o){if(o.isCar){wreck(o);return}o.rotation.x=-Math.PI/2;snd('n',.5,3
 function hurt(n){P.hp-=n*(armor?.6:1);snd('sine',.6,220,.2,.4);flash('#f00',.2);if(P.hp<=0)respawn()}
 function shoot(w){kick=1;gunS();alarm=1;if(gun.fm){gun.fm.visible=true;setTimeout(()=>gun.fm&&(gun.fm.visible=false),50)}P.pitch+=w.k*(.5+Math.random());P.yaw+=(Math.random()-.5)*w.k*.8;const m=(mv.x||mv.z||K.KeyW||K.KeyA||K.KeyS||K.KeyD)?1.6:1;
  for(let i=0;i<w.p;i++){rc.setFromCamera({x:(Math.random()-.5)*2*w.s*m,y:(Math.random()-.5)*2*w.s*m},C);rc.far=150;const h=rc.intersectObjects(tg.concat(solids,CARS),true)[0];
-  if(h){const o=h.object.userData.o;if(o&&o.hp>0){o.hp-=dm*w.d*Math.max(.35,1-h.distance/w.g)*(h.object.userData.hd?2.5:1);const x=$('xh');x.style.transform='translate(-50%,-50%) scale(1.8)';snd('sine',.3,1500,.05);setTimeout(()=>x.style.transform='translate(-50%,-50%)',80);if(o.hp<=0){die(o);onKill(o)}}}}}
+  if(h){const o=h.object.userData.o;if(o&&o.hp>0){showHit(o.hp<=dm*w.d*2);o.hp-=dm*w.d*Math.max(.35,1-h.distance/w.g)*(h.object.userData.hd?2:1);const x=$('xh');x.style.transform='translate(-50%,-50%) scale(1.8)';snd('sine',.3,1500,.05);setTimeout(()=>x.style.transform='translate(-50%,-50%)',80);if(o.hp<=0){die(o);onKill(o)}}}}}
 function act(){if(!run)return;if(!P.car&&actHouse())return;
  if(P.car){veh();return}
  const d=(x,z)=>Math.hypot(P.x-x,P.z-z);
@@ -479,3 +479,5 @@ $('hbtn').onclick=()=>{$('help').style.display='none'};$('go').addEventListener(
   if(tt){tt.position.set(HX+9,0,HZ+6);S.add(tt)}
   console.log('Посажено деревьев в деревне: '+n+' (+1 тестовое у дома)');
 })();
+
+function showHit(kill){const e=document.getElementById('hitm');if(!e)return;e.style.borderColor=kill?'#ff3b3b':'#fff';e.style.opacity='1';clearTimeout(showHit.t);showHit.t=setTimeout(()=>{e.style.opacity='0'},kill?350:160)}
