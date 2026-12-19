@@ -5,7 +5,7 @@ function glbFit(key,len,byH){const src=GLBS[key];if(!src)return null;const m=src
  if(!byH&&sz.x>sz.z){m.rotation.y=Math.PI/2;m.updateMatrixWorld(true);b=new THREE.Box3().setFromObject(m);sz=b.getSize(new THREE.Vector3())}
  const s=byH?len/Math.max(sz.y,.001):len/Math.max(sz.z,.001);m.scale.setScalar(s);m.updateMatrixWorld(true);b=new THREE.Box3().setFromObject(m);const c=b.getCenter(new THREE.Vector3());
  m.position.set(-c.x,-b.min.y,-c.z);const g=new THREE.Group();g.add(m);return g}
-function glbVeh(key,len,hp){if(!key)return null;const g=glbFit(key,len);if(!g)return null;g.children[0].rotation.y=Math.PI;g.isCar=1;g.hp=hp;g.traverse(x=>{if(x.isMesh)x.userData.o=g});S.add(g);return g}
+function glbVeh(key,len,hp){if(!key)return null;const g=glbFit(key,len*1.5);if(!g)return null;g.children[0].rotation.y=Math.PI;g.isCar=1;g.hp=hp;g.traverse(x=>{if(x.isMesh)x.userData.o=g});S.add(g);return g}
 function glbTree(key,h){return glbFit(key,h,true)}
 function gunGLB(i){const k=GUNK[i];if(!k)return false;const g=glbFit('weapons/'+k,.55);if(!g)return false;g.updateMatrixWorld(true);const c=new THREE.Box3().setFromObject(g).getCenter(new THREE.Vector3());g.position.set(-c.x,-c.y,-c.z);const w=new THREE.Group();w.add(g);gun.add(w);return true}
 
@@ -67,7 +67,7 @@ function bench(x,z,y=0){pt(bx(2,.1,.5),wd,x,y+.45,z);pt(bx(2,.45,.07),wd,x,y+.75
 function atm(x,z,f,y=0){pt(bx(.9,2,.6),mtl,x,y+1,z);pt(bx(.6,.4,.02),M(0x66b3ff,{emissive:0x2a7fd4}),x,y+1.45,z+f*.31);pt(bx(.5,.15,.1),M(0x111111),x,y+1.1,z+f*.33);pt(bx(.3,.03,.02),M(0x33ff66,{emissive:0x33ff66}),x,y+.85,z+f*.31);blk(x,z,.9,.6,2,y)}
 function plant(x,z,y=0,s=1){pt(cy(.28*s,.5*s),M(0x8a5a3a),x,y+.25*s,z);[[0,.9,0,.4],[.2,.7,.1,.3],[-.2,.75,-.1,.3],[0,1.25,0,.28]].forEach(a=>pt(sp(a[3]*s),gr,x+a[0]*s,y+a[1]*s,z+a[2]*s));blk(x,z,.6*s,.6*s,1,y)}
 function flowers(x,z,w,d){pt(bx(w,.3,d),M(0x4a3426),x,.15,z);pt(bx(w,.12,d),gr,x,.36,z);for(let i=0;i<Math.round(w*d*1.5);i++)pt(sp(.09),FM[i%5],x+(Math.random()-.5)*(w-.3),.42,z+(Math.random()-.5)*(d-.3)).castShadow=false}
-function tree(x,z){const gt=glbTree('props/tree',6);if(gt){gt.position.set(x,0,z);gt.rotation.y=Math.random()*6.28;S.add(gt);return}pt(cy(.25,3,8),M(0x5a3a22),x,1.5,z);[[0,3.6,0,1.6],[.8,3,.4,1.1],[-.7,3.2,-.4,1.2]].forEach(a=>pt(new T.IcosahedronGeometry(a[3],1),gr,x+a[0],a[1],z+a[2]));blk(x,z,.6,.6,3)}
+function tree(x,z){const gt=glbTree('props/tree',6);if(gt){gt.position.set(x,0,z);gt.rotation.y=Math.random()*6.28;S.add(gt);cols.push({x0:x-.45,x1:x+.45,z0:z-.45,z1:z+.45,y0:0,y1:2.4});return}pt(cy(.25,3,8),M(0x5a3a22),x,1.5,z);[[0,3.6,0,1.6],[.8,3,.4,1.1],[-.7,3.2,-.4,1.2]].forEach(a=>pt(new T.IcosahedronGeometry(a[3],1),gr,x+a[0],a[1],z+a[2]));blk(x,z,.6,.6,3)}
 function lamp(x,z,r){pt(cy(.08,6,6),mtl,x,3,z);pt(bx(.08,.08,1.2),mtl,x,6,z+r*.6);pt(sp(.18),M(0xfff2b0,{emissive:0xffe08a}),x,5.9,z+r*1.1);blk(x,z,.3,.3,6)}
 function desk(x,z,y=0){pt(bx(2.2,.08,1),wd,x,y+.75,z);pt(bx(2,.7,.9),M(0x3d2b1f),x,y+.37,z);pt(bx(.5,.35,.04),mtl,x,y+1,z-.2);pt(bx(.5,.04,.2),mtl,x,y+.8,z+.05);pt(bx(.5,.5,.5),M(0x222222),x,y+.35,z+.95);blk(x,z,2.2,1,1,y)}
 [[-15,-17.5],[-11,-17.5],[6,-17.5],[9.5,-17.5]].forEach(a=>bench(a[0],a[1]));bench(0,-28.5,5);
@@ -157,7 +157,7 @@ else if(i==3){G(bx(.045,.07,.32),st,0,0,-.2);G(cz(.012,.72),st,0,.005,-.72);G(cz
 else{G(bx(.052,.07,.28),st,0,0,-.16);G(cz(.021,.62),st,0,.02,-.6);G(cz(.017,.5),st,0,-.035,-.52);G(bx(.062,.055,.22),wo,0,-.035,-.45);G(bx(.05,.1,.3),wo,0,-.025,.17);G(bx(.054,.12,.03),bk,0,-.03,.33);G(sp(.01),br,0,.047,-.9);G(bx(.045,.12,.06),bk,0,-.095,-.06,.25);G(bx(.01,.02,.08),st,0,-.045,-.12);G(bx(.054,.02,.06),st,0,.03,-.1);for(let k=0;k<4;k++)G(cy(.011,.06),M(0xc0392b),.04,0,-.2-k*.03)}
 const fm=G(sp(.04),M(0xffcc66,{emissive:0xffaa33}),0,.01,-[.27,.96,1.3,1.15,.95,.6,1.2,.27,.4,1.2,1.2][i]);fm.visible=false;fm.castShadow=false;gun.fm=fm};
 const OWN=[1,0,0,0,0,1,0,0,0,0,0];let c4n=3;const PRJ=[];
-function setW(i){if(!OWN[i])return;wi=i;gun.clear();if(!gunGLB(i))GB(i);gun.position.set(.2,-.2,-.35);gun.scale.setScalar([1.4,.8,.65,.6,.75,1.6,.9,1.4,1.4,.8,.8][i]);return;const w=W[i];part(gun,new T.BoxGeometry(.07,.1,w.l),M(w.c,{metalness:.7,roughness:.35}),0,0,-w.l/2);part(gun,new T.BoxGeometry(.06,.16,.08),M(0x111),0,-.12,-.1);if(w.l>.5)part(gun,new T.BoxGeometry(.05,.05,.2),M(0x111),0,.07,-w.l*.6);gun.position.set(.2,-.2,-.35)}
+function setW(i){if(!OWN[i])return;wi=i;gun.clear();if(!gunGLB(i))GB(i);gun.position.set(.2,-.28,-.5);gun.scale.setScalar([1.4,.8,.65,.6,.75,1.6,.9,1.4,1.4,.8,.8][i]);return;const w=W[i];part(gun,new T.BoxGeometry(.07,.1,w.l),M(w.c,{metalness:.7,roughness:.35}),0,0,-w.l/2);part(gun,new T.BoxGeometry(.06,.16,.08),M(0x111),0,-.12,-.1);if(w.l>.5)part(gun,new T.BoxGeometry(.05,.05,.2),M(0x111),0,.07,-w.l*.6);gun.position.set(.2,-.28,-.5)}
 function cycS(){si=(si+1)%SC.length;$('xh').innerHTML=RT[si];snd('square',.12,320,.05);$('vig').style.display=SC[si][1]>1?'block':'none'}
 setW(0);
 // state
@@ -472,6 +472,7 @@ $('hbtn').onclick=()=>{$('help').style.display='none'};$('go').addEventListener(
     t.position.set(x,0,z);
     t.rotation.y=Math.random()*6.28;
     S.add(t);
+    cols.push({x0:x-.45,x1:x+.45,z0:z-.45,z1:z+.45,y0:0,y1:2.4});
     n++;
   }
   // Test tree right next to the player's house, so you can see at once if trees show up
