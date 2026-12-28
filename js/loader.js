@@ -42,7 +42,36 @@
     'env/grass-1':'assets/environment/grass-1.glb',
     'env/grass-2':'assets/environment/grass-2.glb',
     'env/flowers':'assets/environment/flowers.glb',
-    'env/elevator':'assets/environment/elevator.glb'
+    'env/elevator':'assets/environment/elevator.glb',
+    'weapons/assault-rifle-mdbcte6hh3':'assets/weapons/assault-rifle-mdbcte6hh3.glb', 'weapons/assault-rifle-xgebgfqxyg':'assets/weapons/assault-rifle-xgebgfqxyg.glb', 'weapons/pistol-l1u7kkjzy2':'assets/weapons/pistol-l1u7kkjzy2.glb', 'weapons/pistol-m6rrknpfim':'assets/weapons/pistol-m6rrknpfim.glb', 'weapons/revolver-e9wrywgp9d':'assets/weapons/revolver-e9wrywgp9d.glb', 'weapons/shotgun-f54zsbzz8k':'assets/weapons/shotgun-f54zsbzz8k.glb', 'weapons/sniper-rifle-zkwsiy3jov':'assets/weapons/sniper-rifle-zkwsiy3jov.glb', 'weapons/submachine-gun-e66lwulng4':'assets/weapons/submachine-gun-e66lwulng4.glb', 'weapons/submachine-gun-i9pqb6hwic':'assets/weapons/submachine-gun-i9pqb6hwic.glb', 'weapons/submachine-gun-thbpaytk5r':'assets/weapons/submachine-gun-thbpaytk5r.glb', 'weapons/submachine-gun-wnfec6z9ii':'assets/weapons/submachine-gun-wnfec6z9ii.glb',
+    'street/bus':'assets/city1/bus.glb',
+    'street/bicycle':'assets/city1/bicycle.glb',
+    'street/hydrant':'assets/city1/fire-hydrant.glb',
+    'street/mailbox':'assets/city1/mailbox.glb',
+    'street/trash':'assets/city1/trash-can.glb',
+    'street/planter':'assets/city1/flower-pot.glb',
+    'street/bench':'assets/city1/bench.glb',
+    'street/box':'assets/city1/box.glb',
+    'int/houseplant':'assets/interior/houseplant.glb',
+    'int/lamp':'assets/interior/lamp.glb',
+    'int/couch':'assets/interior/couch-large.glb',
+    'int/table':'assets/interior/table-round-large.glb',
+    'int/shelf':'assets/interior/shelf-large.glb',
+    'int/bed':'assets/interior/bed-king.glb',
+    'int/fridge':'assets/interior/kitchen-fridge.glb',
+    'veh/1994-nissan-180mx':'assets/city2/1994-nissan-180mx.glb',
+    'veh/2015-dodge-challenger':'assets/city2/2015-dodge-challenger.glb',
+    'veh/car':'assets/city1/car.glb',
+    'veh/car-model':'assets/city2/car-model.glb',
+    'veh/car-unqqkultru':'assets/city1/car-unqqkultru.glb',
+    'veh/convertible':'assets/city2/convertible.glb',
+    'veh/mitsubishi-l200':'assets/city2/mitsubishi-l200.glb',
+    'veh/nissan-gtr':'assets/city2/nissan-gtr.glb',
+    'veh/pickup-truck':'assets/city1/pickup-truck.glb',
+    'veh/sports-car':'assets/city1/sports-car.glb',
+    'veh/sports-car-gzj704dxdr':'assets/city1/sports-car-gzj704dxdr.glb',
+    'veh/suv':'assets/city1/suv.glb',
+    'veh/van':'assets/city1/van.glb'
   };
   window.GLBS = {};
   var box = document.createElement('div');
@@ -53,7 +82,7 @@
   var loader = new THREE.GLTFLoader();
   Promise.all(keys.map(function (k) {
     return new Promise(function (res) {
-      loader.load(FILES[k], function (g) { GLBS[k] = g.scene; res(); },
+      loader.load(FILES[k], function (g) { GLBS[k] = g.scene; (window.GLBANIM = window.GLBANIM || {})[k] = g.animations; res(); },
         undefined, function (e) { console.warn('Не загрузилась модель', k, e); res(); });
     }).then(function () {
       done++;
