@@ -80,6 +80,7 @@
   document.body.appendChild(box);
   var keys = Object.keys(FILES), done = 0;
   var loader = new THREE.GLTFLoader();
+  var layoutP = fetch('js/city_layout.json').then(function(r){return r.json()}).then(function(j){window.CITY_LAYOUT=j}).catch(function(){window.CITY_LAYOUT=[]});
   Promise.all(keys.map(function (k) {
     return new Promise(function (res) {
       loader.load(FILES[k], function (g) { GLBS[k] = g.scene; (window.GLBANIM = window.GLBANIM || {})[k] = g.animations; res(); },
@@ -88,7 +89,7 @@
       done++;
       box.textContent = 'Загрузка моделей… ' + Math.round(done / keys.length * 100) + '%';
     });
-  })).then(function () {
+  })).then(function () { return layoutP; }).then(function () {
     var s = document.createElement('script');
     s.src = 'js/game.js';
     s.onload = function () { box.remove(); };
